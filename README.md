@@ -1,6 +1,9 @@
 # Aeromu
 
-A custom client for multiple protocols that resembles Windows Live Messenger 2009. Forked from Aerochat by Omega
+A custom client for multiple protocols that resembles Windows Live Messenger 2009. Forked from Aerochat by Omega. Currently in alpha and SUPER buggy!
+
+<img width="498" height="762" alt="image" src="https://github.com/user-attachments/assets/8b8a68f0-e129-493d-be34-267e22d6a74b" />
+
 
 Original Aerochat code copyright nullptr, kawapure and all contributors: https://github.com/not-nullptr/Aerochat. They reserve all rights under the MPL 2.0.
 
