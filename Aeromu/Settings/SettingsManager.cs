@@ -204,7 +204,7 @@ namespace Aeromu.Settings
         [Settings("Appearance", "Highlight messages that have mentioned you")]
         public bool HighlightMentions { get; set; } = true;
 
-        [Settings("Appearance", "Show the Aeromu Discord server link button on the home page")]
+        [Settings("Appearance", "Show the Skymu Discord server link button on the home page")]
 
         public bool DisplayDiscordServerLink { get; set; } = true;
 

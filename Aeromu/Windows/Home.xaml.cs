@@ -1,4 +1,4 @@
-﻿﻿﻿using Aeromu.Helpers;
+﻿using Aeromu.Helpers;
 using Aeromu.Hoarder;
 using Aeromu.Settings;
 using Aeromu.ViewModels;
@@ -198,7 +198,7 @@ namespace Aeromu.Windows
                     Image="/Aeromu;component/Resources/Icons/DiscordIcon.png",
                     Click = () =>
                     {
-                        Process.Start(new ProcessStartInfo("https://discord.gg/Jcg84hmSqM") { UseShellExecute = true });
+                        Process.Start(new ProcessStartInfo("https://discord.gg/v2JgmkmuSz") { UseShellExecute = true });
                     }
                 });
                 var assembly = Assembly.GetExecutingAssembly();

@@ -7,18 +7,12 @@ using Yggdrasil;
 
 namespace Aeromu.Plugins
 {
-    /// <summary>
-    /// Discovers and instantiates Yggdrasil protocol plugins from the Plugins directory.
-    /// Plugins use the same layout as the shipped packages: Plugins/&lt;name&gt;.smp/smp.*.dll.
-    /// </summary>
     internal static class PluginManager
     {
         public const string PluginDirectoryName = "Plugins";
         public const string PreferredPluginInternalName = "discord";
 
-        private static readonly HashSet<string> _probeDirectories =
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private static bool _resolverRegistered;
+        private static readonly List<PluginLoadContext> _loadContexts = new();
 
         public static ICore[] Plugins { get; private set; } = Array.Empty<ICore>();
         public static ICore? Plugin { get; private set; }
@@ -35,19 +29,14 @@ namespace Aeromu.Plugins
         {
             path ??= DefaultPluginPath;
             Directory.CreateDirectory(path);
-            RegisterResolver();
 
             string fullPath = Path.GetFullPath(path);
-            _probeDirectories.Add(fullPath);
-
             var plugins = new List<ICore>();
 
             foreach (string directory in Directory
                 .EnumerateDirectories(fullPath, "*.smp", SearchOption.TopDirectoryOnly)
                 .OrderBy(directory => directory, StringComparer.OrdinalIgnoreCase))
             {
-                _probeDirectories.Add(Path.GetFullPath(directory));
-
                 string? dll = Directory
                     .GetFiles(directory, "smp.*.dll", SearchOption.TopDirectoryOnly)
                     .FirstOrDefault();
@@ -60,9 +49,23 @@ namespace Aeromu.Plugins
 
                 try
                 {
-                    Assembly assembly = Assembly.LoadFrom(dll);
+                    var context = new PluginLoadContext(Path.GetFullPath(directory));
+                    _loadContexts.Add(context);
 
-                    foreach (Type type in assembly.GetTypes().Where(IsPluginType))
+                    Assembly assembly = context.LoadFromAssemblyPath(Path.GetFullPath(dll));
+                    Type[] types;
+                    try
+                    {
+                        types = assembly.GetTypes();
+                    }
+                    catch (ReflectionTypeLoadException ex)
+                    {
+                        foreach (Exception? loaderException in ex.LoaderExceptions)
+                            Debug.WriteLine($"[PluginManager] Loader exception: {loaderException}");
+                        types = ex.Types.Where(type => type is not null).Select(type => type!).ToArray();
+                    }
+
+                    foreach (Type type in types.Where(IsPluginType))
                     {
                         try
                         {
@@ -76,11 +79,6 @@ namespace Aeromu.Plugins
                             Debug.WriteLine($"[PluginManager] Could not create plugin type {type.FullName}: {ex}");
                         }
                     }
-                }
-                catch (ReflectionTypeLoadException ex)
-                {
-                    foreach (Exception? loaderException in ex.LoaderExceptions)
-                        Debug.WriteLine($"[PluginManager] Loader exception: {loaderException}");
                 }
                 catch (Exception ex)
                 {
@@ -116,6 +114,10 @@ namespace Aeromu.Plugins
                 }
             }
 
+            foreach (PluginLoadContext context in _loadContexts)
+                context.Unload();
+
+            _loadContexts.Clear();
             Plugins = Array.Empty<ICore>();
             Plugin = null;
         }
@@ -126,45 +128,37 @@ namespace Aeromu.Plugins
             && typeof(ICore).IsAssignableFrom(type)
             && type.GetConstructor(Type.EmptyTypes) is not null;
 
-        private static void RegisterResolver()
+        private sealed class PluginLoadContext : AssemblyLoadContext
         {
-            if (_resolverRegistered)
-                return;
+            private readonly string _pluginDirectory;
 
-            AssemblyLoadContext.Default.Resolving += ResolvePluginDependency;
-            _resolverRegistered = true;
-        }
+            public PluginLoadContext(string pluginDirectory)
+                : base(isCollectible: true) =>
+                _pluginDirectory = pluginDirectory;
 
-        private static Assembly? ResolvePluginDependency(
-            AssemblyLoadContext context,
-            AssemblyName assemblyName)
-        {
-            string? simpleName = assemblyName.Name;
-            if (string.IsNullOrEmpty(simpleName))
-                return null;
-
-            // Plugins must share the host's Yggdrasil assembly so ICore and model types
-            // have the same identity on both sides of the boundary.
-            if (string.Equals(simpleName, "Yggdrasil", StringComparison.OrdinalIgnoreCase))
-                return typeof(ICore).Assembly;
-
-            foreach (string directory in _probeDirectories.ToArray())
+            protected override Assembly? Load(AssemblyName assemblyName)
             {
-                string candidate = Path.Combine(directory, simpleName + ".dll");
+                string? simpleName = assemblyName.Name;
+                if (string.IsNullOrEmpty(simpleName))
+                    return null;
+
+                if (string.Equals(simpleName, "Yggdrasil", StringComparison.OrdinalIgnoreCase))
+                    return typeof(ICore).Assembly;
+
+                string candidate = Path.Combine(_pluginDirectory, simpleName + ".dll");
                 if (!File.Exists(candidate))
-                    continue;
+                    return null;
 
                 try
                 {
-                    return context.LoadFromAssemblyPath(Path.GetFullPath(candidate));
+                    return LoadFromAssemblyPath(Path.GetFullPath(candidate));
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[PluginManager] Failed to load dependency {candidate}: {ex}");
+                    Debug.WriteLine($"[PluginManager] Failed to load plugin dependency {candidate}: {ex}");
+                    return null;
                 }
             }
-
-            return null;
         }
     }
 }

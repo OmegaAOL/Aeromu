@@ -216,7 +216,6 @@ namespace Aeromu
 
         public App()
         {
-            FixMicrosoftBadCodeMakingShitCrash.InstallHooks();
             InitializeComponent();
 
             ArgumentsMessageReceived += OnReceiveArgumentsMessage;

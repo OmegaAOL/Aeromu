@@ -18,7 +18,6 @@ using System.Windows.Shapes;
 using Vanara.PInvoke;
 using Aeromu.Attributes;
 using System.Collections.ObjectModel;
-using HarmonyLib;
 
 namespace Aeromu.Windows
 {
@@ -215,5 +214,13 @@ namespace Aeromu.Windows
             // Save the settings
             SettingsManager.Save();
         }
+    }
+
+    internal static class TypeExtensions
+    {
+        public static bool IsInteger(this Type type) =>
+            Type.GetTypeCode(type) is TypeCode.Byte or TypeCode.SByte or TypeCode.UInt16
+                or TypeCode.UInt32 or TypeCode.UInt64 or TypeCode.Int16 or TypeCode.Int32
+                or TypeCode.Int64;
     }
 }
