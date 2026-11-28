@@ -1228,32 +1228,26 @@ namespace Aeromu.Windows
                 }
             }
 
-            // 3) Build a local ephemeral/pending message (reflection hack kept)
-            var msgType = typeof(DiscordMessage);
-            var ctor = msgType.GetConstructor(
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                binder: null,
-                types: System.Type.EmptyTypes,
-                modifiers: null);
-
-            if (ctor is null) throw new Exception("DiscordMessage private constructor not found.");
-
-            var fakeMsg = (DiscordMessage)ctor.Invoke(null);
-            fakeMsg.GetType().GetProperty("Content")?.SetValue(fakeMsg, value);
-            fakeMsg.GetType().GetProperty("Author")?.SetValue(fakeMsg, me);
-            fakeMsg.GetType().GetProperty("Channel")?.SetValue(fakeMsg, Channel);
-            if (guild is not null)
-                fakeMsg.GetType().GetProperty("Guild")?.SetValue(fakeMsg, guild);
-            fakeMsg.GetType().GetProperty("_timestampRaw")?.SetValue(fakeMsg, DateTime.Now);
-            fakeMsg.GetType().GetProperty("Id")?.SetValue(fakeMsg, (ulong)0);
-            fakeMsg.GetType().GetProperty("Type")?.SetValue(fakeMsg, MessageType.Default);
-            fakeMsg.GetType().GetProperty("_mentionedUsers")?.SetValue(fakeMsg, new List<DiscordUser>());
-            fakeMsg.GetType().GetProperty("_mentionedRoles")?.SetValue(fakeMsg, new List<DiscordRole>());
-            fakeMsg.GetType().GetProperty("_mentionedChannels")?.SetValue(fakeMsg, new List<DiscordChannel>());
+            // 3) Build a local ephemeral/pending message
+            var fakeMsg = new DiscordMessage
+            {
+                Content = value,
+                Author = me,
+                Channel = this.Channel,
+                Guild = guild,
+                Timestamp = DateTime.Now,
+                Id = 0,
+                MessageType = Aeromu.Yggdrasil.MessageType.Default,
+                MentionedUsers = Array.Empty<DiscordUser>(),
+                MentionedRoles = Array.Empty<DiscordRole>(),
+                MentionedChannels = Array.Empty<DiscordChannel>(),
+            };
 
             var pendingVm = new MessageViewModel
             {
-                Author = isDM ? UserViewModel.FromUser(me) : UserViewModel.FromMember(guild!.CurrentMember),
+                Author = !isDM && guild?.CurrentMember is DiscordMember member
+                    ? UserViewModel.FromMember(member)
+                    : UserViewModel.FromUser(me),
                 Message = value == "[nudge]" ? "You have just sent a nudge." : value,
                 Timestamp = DateTime.Now,
                 Id = 0,

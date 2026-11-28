@@ -1,4 +1,4 @@
-﻿﻿using Aeromu.Hoarder;
+﻿using Aeromu.Hoarder;
 using Aeromu.Yggdrasil;
 using Aeromu.Yggdrasil;
 using System;
@@ -77,10 +77,10 @@ namespace Aeromu.ViewModels
                 Name = channel is DiscordDmChannel ? channel.Name ?? string.Join(", ", ((DiscordDmChannel)channel).Recipients.Select(x => x.DisplayName)) : channel.Name,
                 Topic = channel.Topic ?? "",
                 Id = channel.Id,
-                CanTalk = channel is not DiscordDmChannel dmChannel ? ((channel.PermissionsFor(channel.Guild.CurrentMember) & Permissions.SendMessages) == Permissions.SendMessages) : !dmChannel.Recipients.Select(x => x.Id).ToList().Contains(643945264868098049),
-                CanManageMessages = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild.CurrentMember) & Permissions.ManageMessages) == Permissions.ManageMessages) : false,
-                CanAddReactions = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild.CurrentMember) & Permissions.AddReactions) == Permissions.AddReactions) : true,
-                CanAttachFiles = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild.CurrentMember) & Permissions.AttachFiles) == Permissions.AttachFiles) : true,
+                CanTalk = channel is not DiscordDmChannel dmChannel ? ((channel.PermissionsFor(channel.Guild?.CurrentMember) & Permissions.SendMessages) == Permissions.SendMessages) : !dmChannel.Recipients.Select(x => x.Id).ToList().Contains(643945264868098049),
+                CanManageMessages = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild?.CurrentMember) & Permissions.ManageMessages) == Permissions.ManageMessages) : false,
+                CanAddReactions = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild?.CurrentMember) & Permissions.AddReactions) == Permissions.AddReactions) : true,
+                CanAttachFiles = channel is not DiscordDmChannel ? ((channel.PermissionsFor(channel.Guild?.CurrentMember) & Permissions.AttachFiles) == Permissions.AttachFiles) : true,
                 Guild = channel.Guild != null ? GuildViewModel.FromGuild(channel.Guild) : null
             };
         }

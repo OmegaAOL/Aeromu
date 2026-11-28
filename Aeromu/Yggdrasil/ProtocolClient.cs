@@ -119,8 +119,18 @@ namespace Aeromu.Yggdrasil
                     await startTask.ConfigureAwait(false);
             }
 
-            await _core.SetConnectionStatus((status ?? UserStatus.Online).ToYggdrasil()).ConfigureAwait(false);
             await LoadCachesAsync().ConfigureAwait(false);
+
+            UserStatus initialStatus = status ?? UserStatus.Online;
+            try
+            {
+                await _core.SetConnectionStatus(initialStatus.ToYggdrasil()).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ProtocolClient] Failed to set connection status: {ex}");
+            }
+            CurrentUser.Presence = new DiscordPresence { Status = initialStatus };
             IsConnected = true;
 
             if (Ready is not null)
@@ -136,7 +146,14 @@ namespace Aeromu.Yggdrasil
         public async Task UpdateStatusAsync(UserStatus? userStatus = null)
         {
             UserStatus status = userStatus ?? UserStatus.Online;
-            await _core.SetConnectionStatus(status.ToYggdrasil()).ConfigureAwait(false);
+            try
+            {
+                await _core.SetConnectionStatus(status.ToYggdrasil()).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ProtocolClient] Failed to set connection status: {ex}");
+            }
             CurrentUser.Presence = new DiscordPresence { Status = status };
         }
 

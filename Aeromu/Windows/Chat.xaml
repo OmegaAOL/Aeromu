@@ -265,7 +265,7 @@
                                 <controls:ProfilePictureFrame FrameSize="ExtraLarge" UserStatus="{Binding Recipient.Presence.Status}" ProfilePicture="{Binding Recipient.Avatar, Converter={StaticResource imageConverter}}" />
                             </Grid>
                             <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                                <controls:ProfilePictureFrame FrameSize="ExtraLarge" UserStatus="{Binding CurrentUser.Presence.Status}" ProfilePicture="{Binding CurrentUser.Avatar}" />
+                                <controls:ProfilePictureFrame FrameSize="ExtraLarge" UserStatus="{Binding CurrentUser.Presence.Status}" ProfilePicture="{Binding CurrentUser.Avatar, Converter={StaticResource imageConverter}}" />
                             </Grid>
                         </Grid>
                         <Grid Grid.Column="0" Panel.ZIndex="50">
@@ -582,7 +582,7 @@
                                                                                         <ColumnDefinition Width="*" />
                                                                                     </Grid.ColumnDefinitions>
                                                                                     <Grid Grid.Column="0">
-                                                                                        <controls:ProfilePictureFrame Margin="4,0,0,0" Panel.ZIndex="5" FrameSize="Small" ProfilePicture="{Binding Image}" UserStatus="{Binding Presence.Status}" />
+                                                                                        <controls:ProfilePictureFrame Margin="4,0,0,0" Panel.ZIndex="5" FrameSize="Small" ProfilePicture="{Binding Image, Converter={StaticResource imageConverter}}" UserStatus="{Binding Presence.Status}" />
                                                                                     </Grid>
                                                                                     <TextBlock VerticalAlignment="Center" Grid.Column="1" Text="{Binding Name}" Foreground="#333" Margin="4,0,0,0" />
                                                                                 </Grid>

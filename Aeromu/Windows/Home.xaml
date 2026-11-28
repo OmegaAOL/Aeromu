@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:Aeromu.Windows"
         xmlns:converter="clr-namespace:Aeromu.Converter"
         xmlns:controls="clr-namespace:Aeromu.Controls"
+        xmlns:helpers="clr-namespace:Aeromu.Helpers"
         xmlns:viewmodels="clr-namespace:Aeromu.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:HomeWindowViewModel}"
         mc:Ignorable="d"
         PreviewKeyDown="Window_PreviewKeyDown"
@@ -21,6 +22,7 @@
     <Window.Resources>
         <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <converter:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <helpers:ImageConverter x:Key="imageConverter" />
         <Storyboard x:Key="FadeOutStoryboard">
             <DoubleAnimation Storyboard.TargetProperty="Opacity"
                              To="0"
@@ -165,7 +167,7 @@
                     </controls:ColorizedNineSlice>
                 </Grid>
                 <Grid Grid.Row="0" UseLayoutRounding="True" Panel.ZIndex="4">
-                    <controls:ProfilePictureFrame x:Name="UserStatusProfilePictureFrame" FrameSize="Large" UserStatus="{Binding CurrentUser.Presence.Status}" ProfilePicture="{Binding CurrentUser.Avatar}" />
+                    <controls:ProfilePictureFrame x:Name="UserStatusProfilePictureFrame" FrameSize="Large" UserStatus="{Binding CurrentUser.Presence.Status}" ProfilePicture="{Binding CurrentUser.Avatar, Converter={StaticResource imageConverter}}" />
                     <Grid Background="Transparent" MouseEnter="Grid_MouseEnter" MouseLeave="Grid_MouseLeave">
                         <Grid.Resources>
                             <DropShadowEffect x:Key="StockDropShadow" ShadowDepth="0" RenderingBias="Performance" Color="{Binding Theme.Scene.ShadowColor}" BlurRadius="4" />

@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.IO;
 using System.Windows.Data;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -9,15 +10,34 @@ namespace Aeromu.Helpers
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is null)
-                return DependencyProperty.UnsetValue;
-            else if (value is string)
+            if (value is byte[] bytes)
+                return bytes.Length > 0 ? LoadImage(bytes) : DependencyProperty.UnsetValue;
+
+            if (value is string uri)
             {
-                var uri = value as string;
-                if (uri is null || string.IsNullOrWhiteSpace(uri)) return DependencyProperty.UnsetValue;
+                if (string.IsNullOrWhiteSpace(uri)) return DependencyProperty.UnsetValue;
+                if (uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                {
+                    int separator = uri.IndexOf(',');
+                    if (separator < 0) return DependencyProperty.UnsetValue;
+                    return LoadImage(System.Convert.FromBase64String(uri[(separator + 1)..]));
+                }
                 return new BitmapImage(new Uri(uri));
             }
-            return value;
+
+            return value ?? DependencyProperty.UnsetValue;
+        }
+
+        private static BitmapImage LoadImage(byte[] bytes)
+        {
+            BitmapImage image = new();
+            using MemoryStream stream = new(bytes);
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

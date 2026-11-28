@@ -348,6 +348,9 @@ namespace Aeromu.Yggdrasil
         public DiscordPresence? Presence { get; set; }
         public DiscordColor? BannerColor { get; set; }
 
+        internal static string ToAvatarUrl(byte[]? avatar)
+            => avatar is { Length: > 0 } ? "data:image/png;base64," + Convert.ToBase64String(avatar) : "";
+
         public static DiscordUser FromYggdrasil(User user)
         {
             if (user is null)
@@ -360,6 +363,7 @@ namespace Aeromu.Yggdrasil
                 Username = user.Username ?? "",
                 DisplayName = user.DisplayName ?? user.Username ?? "",
                 Avatar = user.Avatar,
+                AvatarUrl = ToAvatarUrl(user.Avatar),
                 Presence = DiscordPresence.FromUser(user),
             };
         }
@@ -396,6 +400,7 @@ namespace Aeromu.Yggdrasil
                 DisplayName = string.IsNullOrEmpty(member.Nickname) ? member.User.DisplayName ?? member.User.Username ?? "" : member.Nickname,
                 Nickname = member.Nickname ?? "",
                 Avatar = member.User.Avatar,
+                AvatarUrl = DiscordUser.ToAvatarUrl(member.User.Avatar),
                 Presence = DiscordPresence.FromUser(member.User),
                 Roles = member.Roles?.Select(DiscordRole.FromYggdrasil).ToArray() ?? Array.Empty<DiscordRole>(),
                 Color = color,
@@ -707,13 +712,15 @@ namespace Aeromu.Yggdrasil
         public Task DeleteMessageAsync(DiscordMessage message)
             => Client?.DeleteMessageAsync(this, message) ?? Task.CompletedTask;
 
+        public bool CanSendMessages { get; set; } = true;
+
         public Permissions PermissionsFor(DiscordMember? member)
         {
-            return Permissions.AccessChannels
-                | Permissions.SendMessages
+            Permissions permissions = Permissions.AccessChannels
                 | Permissions.ManageMessages
                 | Permissions.AddReactions
                 | Permissions.AttachFiles;
+            return CanSendMessages ? permissions | Permissions.SendMessages : permissions;
         }
 
         public static DiscordChannel FromYggdrasil(Conversation conversation, DiscordGuild? server = null, DiscordClient? client = null)
@@ -722,21 +729,22 @@ namespace Aeromu.Yggdrasil
                 return new DiscordChannel();
 
             ChannelType type = ChannelType.Text;
+            bool canSendMessages = true;
             if (conversation is ServerChannel serverChannel)
             {
-                type = serverChannel.ChannelType switch
+                (type, canSendMessages) = serverChannel.ChannelType switch
                 {
-                    global::Yggdrasil.Enumerations.ChannelType.Voice => ChannelType.Voice,
-                    global::Yggdrasil.Enumerations.ChannelType.Announcement => ChannelType.Announcement,
-                    global::Yggdrasil.Enumerations.ChannelType.Forum => ChannelType.Forum,
-                    global::Yggdrasil.Enumerations.ChannelType.ReadOnly => ChannelType.Unknown,
-                    global::Yggdrasil.Enumerations.ChannelType.Restricted => ChannelType.Unknown,
-                    global::Yggdrasil.Enumerations.ChannelType.NoAccess => ChannelType.Unknown,
-                    _ => ChannelType.Text,
+                    global::Yggdrasil.Enumerations.ChannelType.Voice => (ChannelType.Voice, true),
+                    global::Yggdrasil.Enumerations.ChannelType.Announcement => (ChannelType.Announcement, true),
+                    global::Yggdrasil.Enumerations.ChannelType.Forum => (ChannelType.Forum, true),
+                    global::Yggdrasil.Enumerations.ChannelType.ReadOnly => (ChannelType.Text, false),
+                    global::Yggdrasil.Enumerations.ChannelType.Restricted => (ChannelType.Text, false),
+                    global::Yggdrasil.Enumerations.ChannelType.NoAccess => (ChannelType.Unknown, false),
+                    _ => (ChannelType.Text, true),
                 };
             }
 
-            DiscordChannel result = conversation is DirectMessage
+            DiscordChannel result = conversation is DirectMessage or Group
                 ? new DiscordDmChannel()
                 : new DiscordChannel();
 
@@ -748,9 +756,12 @@ namespace Aeromu.Yggdrasil
             result.GuildId = server?.Id;
             result.Guild = server;
             result.Position = conversation is ServerChannel sc ? sc.Position : 0;
-            result.ParentId = conversation is ServerChannel channel ? ProtocolId.FromString(channel.CategoryID) : null;
+            result.ParentId = conversation is ServerChannel channel && !string.IsNullOrEmpty(channel.CategoryID)
+                ? ProtocolId.FromString(channel.CategoryID)
+                : null;
             result.LastMessageTime = conversation.LastMessageTime;
             result.UnreadCount = conversation.UnreadCount;
+            result.CanSendMessages = canSendMessages;
             result.Client = client;
 
             return result;
