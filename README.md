@@ -1,6 +1,15 @@
 # Aeromu
 
-A custom client for multiple protocols that resembles Windows Live Messenger 2009. Forked from Aerochat.
+A custom client for multiple protocols that resembles Windows Live Messenger 2009. Forked from Aerochat by Omega. Currently in alpha and SUPER buggy! The point of this fork is basically to make Aerochat use the Yggdrasil multiprotocol plugin backend from [Skymu](https://www.skymu.app) instead of the dangerous Discord.NET.
+
+<img width="498" height="762" alt="image" src="https://github.com/user-attachments/assets/8b8a68f0-e129-493d-be34-267e22d6a74b" />
+
+
+Original Aerochat code copyright nullptr, kawapure and all contributors: https://github.com/not-nullptr/Aerochat. They reserve all rights under the MPL 2.0.
+
+## Why is it 8 commits behind?
+
+I started the porting months ago before those 8 commits and don't feel like merging, if you wanna merge, make a PR.
 
 ## Download
 
