@@ -15,8 +15,8 @@ RequestExecutionLevel user
 ManifestSupportedOS Win7
 
 !define AEROMU_BIN_FOLDER "bin\Release\net6.0-windows7.0"
-!define AEROMU_VERSION "0.2.4"
-!define AEROMU_RC # Comment this line out if you aren't building RC
+!define AEROMU_VERSION "0.3.1"
+# !define AEROMU_RC # Comment this line out if you aren't building RC
 !define AEROMU_RC_VERSION "Stability Test Release"
 
 !ifdef AEROMU_RC
