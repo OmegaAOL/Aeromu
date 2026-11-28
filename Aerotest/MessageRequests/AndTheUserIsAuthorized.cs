@@ -1,6 +1,6 @@
-using Aerochat.Hoarder;
-using Aerochat.Services;
-using DSharpPlus.Entities;
+using Aeromu.Hoarder;
+using Aeromu.Services;
+using Aeromu.Yggdrasil;
 using Moq;
 
 namespace Aerotest.MessageRequests

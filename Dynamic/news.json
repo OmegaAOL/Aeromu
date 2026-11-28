@@ -1,7 +1,7 @@
 [
 	{
 		"date": 1751552418000,
-		"body": "[b][color color=#1D80A6]Aerochat v0.2.3[/color][/b]: We spent a long time focusing on improving the performance and stability of the client in this version. Hopefully you'll find things feeling a lot smoother going forward."
+		"body": "[b][color color=#1D80A6]Aeromu v0.2.3[/color][/b]: We spent a long time focusing on improving the performance and stability of the client in this version. Hopefully you'll find things feeling a lot smoother going forward."
 	},
 	{
 		"date": 1751552418000,
@@ -9,10 +9,10 @@
 	},
 	{
 		"date": 1751552418000,
-		"body" :"[b]Interested in Aerochat development?[/b] Aerochat is free-and-open-source software which is maintained through community contributions. Please check out [link url=https://github.com/not-nullptr/Aerochat]our GitHub repository[/link] if you'd like to help out. You don't have to be a skilled programmer or anything."
+		"body" :"[b]Interested in Aeromu development?[/b] Aeromu is free-and-open-source software which is maintained through community contributions. Please check out [link url=https://github.com/TheSkymuTeam/Aeromu]our GitHub repository[/link] if you'd like to help out. You don't have to be a skilled programmer or anything."
 	},
 	{
 		"date": 1765649921000,
-		"body": "[b]What happened to the Discord server?[/b] [link url=https://github.com/not-nullptr/Aerochat/issues/160#issuecomment-3649680314]See motivations for its deletion here.[/link] We are sorry for the inconvenience. Perhaps tentatively, please submit scenes and ads [link url=https://github.com/not-nullptr/Aerochat/pulls]through GitHub pull requests on the Aerochat repository[/link]."
+		"body": "[b]What happened to the Discord server?[/b] [link url=https://github.com/TheSkymuTeam/Aeromu/issues/160#issuecomment-3649680314]See motivations for its deletion here.[/link] We are sorry for the inconvenience. Perhaps tentatively, please submit scenes and ads [link url=https://github.com/TheSkymuTeam/Aeromu/pulls]through GitHub pull requests on the Aeromu repository[/link]."
 	}
 ]

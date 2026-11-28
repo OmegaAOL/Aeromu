@@ -465,7 +465,7 @@ namespace DSharpPlus
         /// <returns></returns>
         /// <exception cref="Exceptions.BadRequestException">Thrown when an invalid parameter was provided.</exception>
         /// <exception cref="Exceptions.ServerErrorException">Thrown when Discord is unable to process the request.</exception>
-        [Obsolete("You probably shouldn't call this in Aerochat, as it's an unsupported API for user accounts. Use GetUserProfileAsync and access the .User property of the result instead.")]
+        [Obsolete("You probably shouldn't call this in Aeromu, as it's an unsupported API for user accounts. Use GetUserProfileAsync and access the .User property of the result instead.")]
         public async Task<DiscordUser> GetUserAsync(ulong userId, bool updateCache = false)
         {
             if (!updateCache && this.TryGetCachedUserInternal(userId, out var usr))

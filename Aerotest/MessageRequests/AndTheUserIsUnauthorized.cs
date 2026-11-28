@@ -1,6 +1,6 @@
-using Aerochat.Hoarder;
-using Aerochat.Services;
-using DSharpPlus.Entities;
+using Aeromu.Hoarder;
+using Aeromu.Services;
+using Aeromu.Yggdrasil;
 using Moq;
 
 namespace Aerotest.MessageRequests
@@ -14,7 +14,7 @@ namespace Aerotest.MessageRequests
         {
             var api = new Mock<IDiscordApi>();
             api.Setup(a => a.SendMessageAsync(It.IsAny<ulong>(), It.IsAny<DiscordMessageBuilder>()))
-                .ThrowsAsync(new DiscordUnauthorizedException("401"));
+                .ThrowsAsync(new Aeromu.Services.DiscordUnauthorizedException("401"));
 
             var chatService = new ChatService(Discord.Client, api.Object);
 

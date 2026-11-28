@@ -18,10 +18,10 @@ namespace Aerotest
             if (Application.Current == null)
             {
                 // Create your real App (this sets Application.Current)
-                var app = new Aerochat.App();
+                var app = new Aeromu.App();
                 app.InitializeComponent(); // merges App.xaml dictionaries
             }
-            else if (Application.Current is Aerochat.App existingApp)
+            else if (Application.Current is Aeromu.App existingApp)
             {
                 // Ensure resources are merged if not yet
                 if (Application.Current.TryFindResource("Window") is null)

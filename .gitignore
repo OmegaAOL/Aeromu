@@ -408,9 +408,9 @@ DSharpPlus.Test/config.json
 
 # Docfx
 docs/_site
-Aerochat/bin
-Aerochat/obj
-Aerochat/Aerochat.csproj.user
+Aeromu/bin
+Aeromu/obj
+Aeromu/Aeromu.csproj.user
 .vsbin/
 obj/
 .vs/
