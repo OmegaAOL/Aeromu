@@ -2,6 +2,8 @@
 
 A custom client for multiple protocols that resembles Windows Live Messenger 2009. Forked from Aerochat by Omega
 
+Original Aerochat code copyright nullptr, kawapure and all contributors: https://github.com/not-nullptr/Aerochat. They reserve all rights under the MPL 2.0.
+
 ## Why is it 8 commits behind?
 
 I started the porting months ago before those 8 commits and don't feel like merging, if you wanna merge, make a PR.
