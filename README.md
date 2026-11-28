@@ -21,7 +21,7 @@ To download Aeromu, please click the links in the "Releases" section on the righ
 
 Please see our dedicated page for frequently-asked questions and help.
 
-### [View frequently-asked questions](https://github.com/TheSkymuTeam/Aeromu/wiki/Frequently%E2%80%90asked-questions)
+### [View frequently-asked questions](https://www.skymu.app/aeromufaq)
 
 ## Building
 
